@@ -258,7 +258,10 @@ def device_qubits(doc):
             by_id.get(parent.get(parent.get(vid)), {}).get("type")
         )
         if qpu.get("type") == QPU and sid is not None:
-            out[sid] = max(out[sid] or 0, int(meta.get("size") or 0))
+            # Fluxion's JGF writer leaves size out when it is 1, the
+            # reader's default, so the graph its find RPC returns has no
+            # size key on a pool of one qubit.
+            out[sid] = max(out[sid] or 0, int(meta.get("size") or 1))
     return out
 
 
