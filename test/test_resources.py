@@ -209,6 +209,20 @@ class ShapeTest(unittest.TestCase):
             resources.device_qubits(graph_with({"nwqsim": 1})), {"nwqsim": None}
         )
 
+    def test_device_qubits_without_size(self):
+        # Fluxion's find RPC omits size from a vertex when it is 1, so a
+        # qubit pool that comes back without one is a pool of one qubit.
+        root = {
+            "id": "0",
+            "metadata": {"type": "cluster", "paths": {"containment": "/cluster0"}},
+        }
+        doc = {"graph": {"nodes": [root], "edges": []}}
+        resources.add_devices_to_graph(doc, [("nwqsim", 1, 1)])
+        for node in doc["graph"]["nodes"]:
+            if node["metadata"].get("type") == resources.QUBIT:
+                del node["metadata"]["size"]
+        self.assertEqual(resources.device_qubits(doc), {"nwqsim": 1})
+
 
 def cluster(*cores, props=None):
     """Return a graph with one node per entry in cores, each with that many cores."""
